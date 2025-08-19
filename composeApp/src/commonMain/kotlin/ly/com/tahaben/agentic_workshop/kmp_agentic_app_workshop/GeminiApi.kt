@@ -9,7 +9,7 @@ class GeminiApi {
 
     val generativeModel = GenerativeModel(
         modelName = "gemini-2.5-flash",
-        apiKey = "AIzaSyBOBY0mQlYcIBpXEDu5eSqBBIbuO-2os9Y"
+        apiKey = ""
     )
 
     fun generateContent(prompt: String): Flow<GenerateContentResponse> {
