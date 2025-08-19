@@ -18,32 +18,25 @@ import org.jetbrains.compose.ui.tooling.preview.Preview
 
 import kmp_agentic_app_workshop.composeapp.generated.resources.Res
 import kmp_agentic_app_workshop.composeapp.generated.resources.compose_multiplatform
+import kotlinx.coroutines.launch
 
 @Composable
 @Preview
 fun App() {
     MaterialTheme {
-        var showContent by remember { mutableStateOf(false) }
-        Column(
-            modifier = Modifier
-                .background(MaterialTheme.colorScheme.primaryContainer)
-                .safeContentPadding()
-                .fillMaxSize(),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Button(onClick = { showContent = !showContent }) {
-                Text("Click me!")
+        val geminiApi = remember { GeminiApi() }
+        val scope = rememberCoroutineScope()
+
+        Button(onClick = {
+            scope.launch {
+                geminiApi.generateContent("How fast is a cat?")
+                    .collect { response ->
+                        println("response = ${response.text}")
+                    }
             }
-            AnimatedVisibility(showContent) {
-                val greeting = remember { Greeting().greet() }
-                Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    Image(painterResource(Res.drawable.compose_multiplatform), null)
-                    Text("Compose: $greeting")
-                }
-            }
+
+        }){
+            Text("Send prompt")
         }
     }
 }
