@@ -5,10 +5,13 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Attachment
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -16,6 +19,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import coil3.compose.AsyncImage
+import com.mohamedrejeb.calf.core.LocalPlatformContext
+import com.mohamedrejeb.calf.io.readByteArray
+import com.mohamedrejeb.calf.picker.FilePickerFileType
+import com.mohamedrejeb.calf.picker.FilePickerSelectionMode
+import com.mohamedrejeb.calf.picker.rememberFilePickerLauncher
+import kotlinx.coroutines.launch
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
 @Composable
@@ -36,6 +46,30 @@ fun GeminiScreen() {
     val isLoading = viewModel.isLoading
     val color = viewModel.color
     val responseValue = viewModel.responseValue
+    val selectedImage = remember { mutableStateOf<ByteArray?>(null) }
+    val scope = rememberCoroutineScope()
+    val context = LocalPlatformContext.current
+
+    val pickerLauncher = rememberFilePickerLauncher(
+        type = FilePickerFileType.Image,
+        selectionMode = FilePickerSelectionMode.Single,
+        onResult = { files ->
+
+            scope.launch {
+                files.firstOrNull()?.let { file ->
+                    selectedImage.value = file.readByteArray(context)
+                }
+            }
+
+            /*scope.launch {
+                files.firstOrNull()?.let { file ->
+                    // Do something with the selected file
+                    // You can get the ByteArray of the file
+                    file.readByteArray(context)
+                }
+            }*/
+        }
+    )
 
     Scaffold(
         topBar = { CenterAlignedTopAppBar(title = { Text("KMP Agentic app workshop") }) },
@@ -49,6 +83,11 @@ fun GeminiScreen() {
             verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically)
         ) {
             ColorBox(color = color.value)
+            AsyncImage(
+                modifier = Modifier.fillMaxWidth(),
+                model = selectedImage.value,
+                contentDescription = null
+            )
             Text(
                 modifier = Modifier
                     .weight(1f)
@@ -57,16 +96,28 @@ fun GeminiScreen() {
                 fontSize = 32.sp,
                 lineHeight = 32.sp
             )
-            OutlinedTextField(
-                modifier = Modifier.fillMaxWidth(),
-                value = textFieldValue.value,
-                onValueChange = {
-                    println("onChange: $it")
-                    textFieldValue.value = it
-                },
-                singleLine = false,
-                label = { Text("Prompt") },
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                OutlinedTextField(
+                    modifier = Modifier.weight(1f),
+                    value = textFieldValue.value,
+                    onValueChange = {
+                        println("onChange: $it")
+                        textFieldValue.value = it
+                    },
+                    singleLine = false,
+                    label = { Text("Prompt") },
+                )
+                IconButton(onClick = {
+                    pickerLauncher.launch()
+                }) {
+                    Icon(
+                        Icons.Rounded.Attachment,
+                        contentDescription = "Attach image"
+                    )
+                }
+            }
             Button(
                 modifier = Modifier.fillMaxWidth(),
                 onClick = {
@@ -75,6 +126,17 @@ fun GeminiScreen() {
                 enabled = !isLoading.value
             ) {
                 Text("Send prompt")
+            }
+            if (selectedImage.value != null) {
+                Button(
+                    modifier = Modifier.fillMaxWidth(),
+                    onClick = {
+                        viewModel.sendPromptToAIWithImage(textFieldValue.value, selectedImage.value!!)
+                    },
+                    enabled = !isLoading.value
+                ) {
+                    Text("Send prompt and Image")
+                }
             }
             if (isLoading.value) {
                 LinearProgressIndicator()

@@ -42,4 +42,31 @@ class MainViewModel: ViewModel() {
             }
         }
     }
+
+    fun sendPromptToAIWithImage(prompt: String, image: ByteArray) {
+        viewModelScope.launch {
+            isLoading.value = true
+            try {
+                geminiApi.generateContentWithImage(prompt, image)
+                    .collect { response ->
+                        responseValue.value += response.text.toString()
+                        val functionCall =
+                            response.candidates[0].content.parts.find { part -> part is FunctionCallPart } as? FunctionCallPart
+                        if (functionCall?.name == "setColor") {
+                            val colorLongValue = functionCall?.args?.get("colorLongValue")?.toLong()
+                            println("colorLongValue: $colorLongValue")
+                            if (colorLongValue != null) {
+                                color.value = Color(colorLongValue)
+                            }
+                        }
+                        println("response = ${response.text}")
+                        isLoading.value = false
+                    }
+            } catch (e: Exception) {
+                e.printStackTrace()
+                responseValue.value = "Error: " + e.message
+                isLoading.value = false
+            }
+        }
+    }
 }

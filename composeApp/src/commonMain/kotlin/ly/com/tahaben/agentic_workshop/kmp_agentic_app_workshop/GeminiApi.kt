@@ -34,5 +34,12 @@ class GeminiApi {
         return generativeModel.generateContentStream(prompt)
     }
 
+    fun generateContentWithImage(prompt: String, image: ByteArray): Flow<GenerateContentResponse> {
+        val content = content {
+            image(image)
+            text(prompt)
+        }
+        return generativeModel.generateContentStream(content)
+    }
 
 }

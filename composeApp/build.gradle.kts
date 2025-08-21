@@ -65,6 +65,7 @@ kotlin {
             implementation(compose.runtime)
             implementation(compose.foundation)
             implementation(compose.material3)
+            implementation(compose.materialIconsExtended)
             implementation(compose.ui)
             implementation(compose.components.resources)
             implementation(compose.components.uiToolingPreview)
@@ -72,6 +73,8 @@ kotlin {
             implementation(libs.androidx.lifecycle.runtimeCompose)
             // klibs.io
             implementation("dev.shreyaspatil.generativeai:generativeai-google:0.9.0-1.1.0")
+            implementation("io.coil-kt.coil3:coil-compose:3.1.0")
+            implementation("com.mohamedrejeb.calf:calf-file-picker:0.8.0")
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
