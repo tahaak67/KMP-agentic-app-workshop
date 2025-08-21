@@ -26,7 +26,7 @@ class GeminiApi {
         apiKey = BuildKonfig.GEMINI_API_KEY,
         tools = tools,
         systemInstruction = content("user"){
-            text("You are a color ai bot answer color questions only, use the function setColor to return a color to the user and pass the returned color as the parameter colorLongValue in compose format like this for example 0xff94ffde and provide a simple description of the color")
+            text("You are a color ai bot answer color questions only, provide a brief description about the color and use the function setColor to return a color to the user and pass the returned color as the parameter colorLongValue in compose format like this for example 0xff94ffde and provide a simple description of the color")
         }
     )
 
